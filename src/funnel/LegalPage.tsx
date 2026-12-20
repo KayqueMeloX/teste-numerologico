@@ -28,7 +28,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           <p key={paragraph}>{paragraph}</p>
         ))}
         <p>
-          <a href="/oferta">{LEGAL_COPY.back}</a>
+          <a href="/">{LEGAL_COPY.backHome}</a>
+          {" · "}
+          <a href="/oferta">{LEGAL_COPY.backOffer}</a>
         </p>
       </div>
     </div>

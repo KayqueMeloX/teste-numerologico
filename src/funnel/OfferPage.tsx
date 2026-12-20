@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { CHECKOUT_CONFIG, formatPlanPrice } from "@/config/checkout";
 import { BrandLockup } from "@/funnel/BrandLockup";
 import { ACHIEVEMENTS, FINAL_PORTAL_ORDER, OFFER_COPY, WINNERS } from "@/funnel/copy";
-import { formatTodayPtPT } from "@/funnel/format";
+import { formatTodayPtBR } from "@/funnel/format";
 import { readOfferHandoff, type OfferHandoff } from "@/funnel/handoff";
 import { FunnelPixels } from "@/funnel/Pixels";
-import { appendTrackingToPath, captureTrackingFromUrl, withTracking } from "@/funnel/tracking";
+import { captureTrackingFromUrl, withTracking } from "@/funnel/tracking";
+import { useTrackedPath } from "@/funnel/use-tracked-path";
 import "@/funnel/funnel.css";
 
 function VslPlayer() {
@@ -68,6 +69,7 @@ function VslPlayer() {
 }
 
 export function OfferPage() {
+  const trackedPath = useTrackedPath();
   const [handoff, setHandoff] = useState<OfferHandoff | null>(null);
   const [today, setToday] = useState("");
 
@@ -76,7 +78,7 @@ export function OfferPage() {
     document.documentElement.classList.add("offer-open");
     document.body.classList.add("offer-open");
     setHandoff(readOfferHandoff());
-    setToday(formatTodayPtPT());
+    setToday(formatTodayPtBR());
     return () => {
       document.documentElement.classList.remove("offer-open");
       document.body.classList.remove("offer-open");
@@ -160,7 +162,7 @@ export function OfferPage() {
               </div>
               <div className="guarantee">
                 {OFFER_COPY.guaranteeBefore}
-                <a href={appendTrackingToPath("/reembolso")}>{OFFER_COPY.guaranteeLink}</a>
+                <a href={trackedPath("/reembolso")}>{OFFER_COPY.guaranteeLink}</a>
                 {OFFER_COPY.guaranteeAfter}
               </div>
             </div>
@@ -195,10 +197,10 @@ export function OfferPage() {
 
           <footer className="site-footer">
             <div className="foot-links">
-              <a href={appendTrackingToPath("/termos")}>{OFFER_COPY.terms}</a>
-              <a href={appendTrackingToPath("/privacidade")}>{OFFER_COPY.privacy}</a>
-              <a href={appendTrackingToPath("/reembolso")}>{OFFER_COPY.refund}</a>
-              <a href={appendTrackingToPath("/suporte")}>{OFFER_COPY.support}</a>
+              <a href={trackedPath("/termos")}>{OFFER_COPY.terms}</a>
+              <a href={trackedPath("/privacidade")}>{OFFER_COPY.privacy}</a>
+              <a href={trackedPath("/reembolso")}>{OFFER_COPY.refund}</a>
+              <a href={trackedPath("/suporte")}>{OFFER_COPY.support}</a>
             </div>
             <div className="foot-legal">{OFFER_COPY.legalLine}</div>
             <div className="foot-disc">{OFFER_COPY.disclaimer}</div>

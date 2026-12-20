@@ -14,6 +14,7 @@ import { Route as R228RouteImport } from './routes/228'
 import { Route as OfertaRouteImport } from './routes/oferta'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ReembolsoRouteImport } from './routes/reembolso'
 import { Route as SuporteRouteImport } from './routes/suporte'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -43,6 +44,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReembolsoRoute = ReembolsoRouteImport.update({
   id: '/reembolso',
   path: '/reembolso',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/oferta': typeof OfertaRoute
   '/offer': typeof OfferRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/quiz': typeof QuizRoute
   '/reembolso': typeof ReembolsoRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/oferta': typeof OfertaRoute
   '/offer': typeof OfferRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/quiz': typeof QuizRoute
   '/reembolso': typeof ReembolsoRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/oferta': typeof OfertaRoute
   '/offer': typeof OfferRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/quiz': typeof QuizRoute
   '/reembolso': typeof ReembolsoRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/oferta'
     | '/offer'
     | '/privacidade'
+    | '/quiz'
     | '/reembolso'
     | '/suporte'
     | '/termos'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/oferta'
     | '/offer'
     | '/privacidade'
+    | '/quiz'
     | '/reembolso'
     | '/suporte'
     | '/termos'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/oferta'
     | '/offer'
     | '/privacidade'
+    | '/quiz'
     | '/reembolso'
     | '/suporte'
     | '/termos'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   OfertaRoute: typeof OfertaRoute
   OfferRoute: typeof OfferRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  QuizRoute: typeof QuizRoute
   ReembolsoRoute: typeof ReembolsoRoute
   SuporteRoute: typeof SuporteRoute
   TermosRoute: typeof TermosRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reembolso': {
       id: '/reembolso'
       path: '/reembolso'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfertaRoute: OfertaRoute,
   OfferRoute: OfferRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  QuizRoute: QuizRoute,
   ReembolsoRoute: ReembolsoRoute,
   SuporteRoute: SuporteRoute,
   TermosRoute: TermosRoute,

@@ -1,8 +1,8 @@
 /**
- * Configuração central do funil Tempo de Prosperar (Portugal).
+ * Configuração central do funil Tempo de Prosperar (Brasil).
  *
- * Preenche os 4 links de checkout, a VSL em pt-PT e os pixels quando estiverem prontos.
- * Campos vazios são ignorados com segurança: o quiz e a oferta continuam a funcionar.
+ * Preencha os 4 links de checkout, a VSL em pt-BR e os pixels quando estiverem prontos.
+ * Campos vazios são ignorados com segurança: o quiz e a oferta continuam funcionando.
  */
 
 export type SeedPlanId = "27" | "47" | "77" | "100";
@@ -12,12 +12,13 @@ export type QuizClipKey =
 
 export const CHECKOUT_CONFIG = {
   brandName: "Tempo de Prosperar",
-  productName: "Guião Divino de Manifestação",
-  currency: "EUR",
-  currencySymbol: "€",
-  locale: "pt-PT",
+  productName: "Roteiro Divino de Manifestação",
+  currency: "BRL",
+  currencySymbol: "R$",
+  locale: "pt-BR",
+  supportEmail: "support.fakko.solutions@gmail.com",
 
-  /** 4 planos Semente de Fé — preços em euros e URLs de checkout prontos a ligar. */
+  /** 4 planos Semente de Fé — preços em reais e URLs de checkout prontos para ligar. */
   plans: [
     {
       id: "27" as const,
@@ -47,9 +48,9 @@ export const CHECKOUT_CONFIG = {
 
   /**
    * VSL da página /oferta.
-   * - vslEmbedUrl: URL completa de embed (iframe) ou ficheiro de vídeo (.mp4).
+   * - vslEmbedUrl: URL completa de embed (iframe) ou arquivo de vídeo (.mp4).
    * - vturbVideoId: ID do player VTurb, por exemplo "abc123...".
-   * Deixa os dois vazios para mostrar o cartão de espera em pt-PT.
+   * Deixe os dois vazios para mostrar o cartão de espera em pt-BR.
    */
   vslEmbedUrl: "",
   vturbVideoId: "",
@@ -61,8 +62,8 @@ export const CHECKOUT_CONFIG = {
   openInNewTab: false,
 
   /**
-   * Clipes dobrados em pt-PT.
-   * Caminhos locais dos 11 vídeos falados. O quiz regressa ao loop mudo
+   * Clipes dublados em pt-BR.
+   * Caminhos locais dos 11 vídeos falados. O quiz volta ao loop mudo
    * quando cada clipe termina, com as trilhas instrumentais por baixo.
    */
   quizClips: {
@@ -81,7 +82,7 @@ export const CHECKOUT_CONFIG = {
 };
 
 export function formatPlanPrice(price: number): string {
-  return `${price} ${CHECKOUT_CONFIG.currencySymbol}`;
+  return `${CHECKOUT_CONFIG.currencySymbol} ${price}`;
 }
 
 export function planById(id: string) {
