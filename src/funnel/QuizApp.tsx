@@ -10,7 +10,7 @@ import {
   tagFor,
   type AchievementKey,
 } from "@/funnel/copy";
-import { formatBRL, parseMoneyInput, personalize } from "@/funnel/format";
+import { formatEUR, parseMoneyInput, personalize } from "@/funnel/format";
 import { saveOfferHandoff } from "@/funnel/handoff";
 import { FunnelPixels } from "@/funnel/Pixels";
 import { appendTrackingToPath, captureTrackingFromUrl } from "@/funnel/tracking";
@@ -20,7 +20,22 @@ const BLESS_BONUS = 7777;
 const MIND_MS = 10000;
 const SACRED_AFTER = 3;
 const MUS_VOL = 0.1;
+const MUS_DUCK = 0.03;
 const LOAD_MS = 12000;
+const SPEECH_VOL = 1;
+
+const NEXT_CLIP: Partial<Record<QuizClipKey, QuizClipKey>> = {
+  entrance: "affirm",
+  affirm: "q0",
+  q0: "q1",
+  q1: "sky",
+  sky: "lost",
+  lost: "yes",
+  yes: "q6",
+  q6: "q9",
+  q9: "q15",
+  q15: "loading",
+};
 
 type Screen = "entrance" | "affirmation" | "question" | "mind" | "loading";
 type Overlay =
@@ -51,9 +66,15 @@ export function QuizApp() {
   const mutedRef = useRef(false);
   const speechSlotRef = useRef(0);
   const stopSpeechRef = useRef<(() => void) | null>(null);
+  const speechElRef = useRef<HTMLVideoElement | null>(null);
+  const loadDurationRef = useRef(LOAD_MS);
   const fullHeightRef = useRef(0);
   const answersRef = useRef<Array<string | number>>([]);
   const sacredAnswerRef = useRef<"yes" | "no" | null>(null);
+  const userNameRef = useRef("");
+  const balanceRef = useRef(0);
+  const unlockedRef = useRef<AchievementKey[]>([]);
+  const speakingRef = useRef(false);
 
   const [started, setStarted] = useState(false);
   const [intro, setIntro] = useState(true);
@@ -70,6 +91,7 @@ export function QuizApp() {
   const [unlocked, setUnlocked] = useState<AchievementKey[]>([]);
   const [sacredDone, setSacredDone] = useState(false);
   const [inSacred, setInSacred] = useState(false);
+  const [sacredPhase, setSacredPhase] = useState<"idle" | "sky" | "ask">("idle");
   const [moneyValue, setMoneyValue] = useState("");
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [mindPct, setMindPct] = useState(0);
@@ -79,10 +101,40 @@ export function QuizApp() {
 
   const tracks = () => [mus1Ref.current, mus2Ref.current, mus3Ref.current];
 
+  const currentMusicGain = () => gainsRef.current[trackIndexRef.current];
+
+  const applyMusicLevel = (level: number) => {
+    const gain = currentMusicGain();
+    if (gain) {
+      gain.gain.cancelScheduledValues(0);
+      gain.gain.value = mutedRef.current ? 0 : level;
+    }
+    const mus = tracks()[trackIndexRef.current];
+    if (mus) mus.volume = mutedRef.current ? 0 : level;
+  };
+
+  const duckMusic = (on: boolean) => {
+    speakingRef.current = on;
+    applyMusicLevel(on ? MUS_DUCK : MUS_VOL);
+  };
+
   useEffect(() => {
     captureTrackingFromUrl();
     document.documentElement.classList.add("quiz-open");
     document.body.classList.add("quiz-open");
+
+    const primeEntrance = () => {
+      const src = clipSrc("entrance");
+      const el = speechARef.current;
+      if (!src || !el) return;
+      el.src = src;
+      try {
+        el.load();
+      } catch {
+        /* ignore */
+      }
+    };
+    primeEntrance();
 
     const fixHeight = () => {
       const vv = window.visualViewport;
@@ -181,6 +233,7 @@ export function QuizApp() {
     to.currentTime = 0;
     to.muted = isMuted;
     const ctx = audioCtxRef.current;
+    const targetVol = speakingRef.current ? MUS_DUCK : MUS_VOL;
     if (ctx && gainFrom && gainTo) {
       const now = ctx.currentTime;
       gainFrom.gain.cancelScheduledValues(now);
@@ -188,14 +241,27 @@ export function QuizApp() {
       gainFrom.gain.linearRampToValueAtTime(0, now + 1.5);
       gainTo.gain.cancelScheduledValues(now);
       gainTo.gain.setValueAtTime(0, now);
-      gainTo.gain.linearRampToValueAtTime(isMuted ? 0 : MUS_VOL, now + 1.5);
+      gainTo.gain.linearRampToValueAtTime(isMuted ? 0 : targetVol, now + 1.5);
       window.setTimeout(() => from.pause(), 1700);
     } else {
       from.pause();
-      to.volume = MUS_VOL;
+      to.volume = targetVol;
     }
     trackIndexRef.current = index;
     void to.play().catch(() => undefined);
+  };
+
+  const primeClip = (el: HTMLVideoElement | null, key: QuizClipKey | undefined) => {
+    if (!el || !key) return;
+    const src = clipSrc(key);
+    if (!src) return;
+    if (el.src && el.src.includes(src)) return;
+    el.src = src;
+    try {
+      el.load();
+    } catch {
+      /* ignore */
+    }
   };
 
   const playClip = (key: QuizClipKey, done?: () => void) => {
@@ -203,6 +269,7 @@ export function QuizApp() {
     if (!src) {
       setWaiting(false);
       setSpeaking(false);
+      duckMusic(false);
       done?.();
       return;
     }
@@ -210,17 +277,21 @@ export function QuizApp() {
     stopSpeechRef.current?.();
     setWaiting(true);
     setSpeaking(true);
+    duckMusic(true);
 
     const slot = speechSlotRef.current;
     const el = slot === 0 ? speechARef.current : speechBRef.current;
+    const other = slot === 0 ? speechBRef.current : speechARef.current;
     speechSlotRef.current = slot === 0 ? 1 : 0;
     if (!el) {
       setWaiting(false);
       setSpeaking(false);
+      duckMusic(false);
       done?.();
       return;
     }
 
+    speechElRef.current = el;
     let over = false;
     let timer = 0;
     const finish = () => {
@@ -231,8 +302,10 @@ export function QuizApp() {
       el.onended = null;
       el.onerror = null;
       el.onplaying = null;
+      el.onloadedmetadata = null;
       setWaiting(false);
       setSpeaking(false);
+      duckMusic(false);
       done?.();
     };
     stopSpeechRef.current = () => {
@@ -241,6 +314,7 @@ export function QuizApp() {
       el.onended = null;
       el.onerror = null;
       el.onplaying = null;
+      el.onloadedmetadata = null;
       try {
         el.pause();
       } catch {
@@ -249,20 +323,33 @@ export function QuizApp() {
       el.classList.remove("show");
     };
 
-    el.src = src;
+    if (!el.src || !el.src.includes(src)) {
+      el.src = src;
+    }
     el.muted = mutedRef.current;
+    el.volume = SPEECH_VOL;
     el.currentTime = 0;
     el.onended = finish;
     el.onerror = finish;
     el.onplaying = () => {
       if (!over) el.classList.add("show");
     };
+    el.onloadedmetadata = () => {
+      window.clearTimeout(timer);
+      const duration = el.duration;
+      if (key === "loading" && duration && Number.isFinite(duration)) {
+        loadDurationRef.current = duration * 1000;
+      }
+      timer = window.setTimeout(finish, ((duration || 36) + 4) * 1000);
+    };
     timer = window.setTimeout(finish, 40000);
     void el.play().catch(finish);
+    primeClip(other, NEXT_CLIP[key]);
   };
 
   const showQuestion = (index: number) => {
     setInSacred(false);
+    setSacredPhase("idle");
     setScreen("question");
     setCurrent(index);
     setMoneyValue("");
@@ -273,14 +360,17 @@ export function QuizApp() {
     else {
       setWaiting(false);
       setSpeaking(false);
+      duckMusic(false);
     }
   };
 
   const startSacred = () => {
     setSacredDone(true);
     setInSacred(true);
+    setSacredPhase("sky");
     setScreen("question");
     playClip("sky", () => {
+      setSacredPhase("ask");
       playClip("lost");
     });
   };
@@ -319,8 +409,9 @@ export function QuizApp() {
   };
 
   const openBlessing = (answer: "yes" | "no") => {
-    const before = balance;
+    const before = balanceRef.current;
     const after = before + BLESS_BONUS;
+    balanceRef.current = after;
     setBalance(after);
     setBlessShown(before);
     setOverlay({ kind: "bless", answer, before, after });
@@ -353,10 +444,16 @@ export function QuizApp() {
     setScreen("loading");
     setLoadPct(0);
     setLoadStatus(LOADING_STAGES[0]?.[1] ?? "");
+    loadDurationRef.current = LOAD_MS;
     playClip("loading");
     const startedAt = performance.now();
     const timer = window.setInterval(() => {
-      const pct = Math.min(100, ((performance.now() - startedAt) / LOAD_MS) * 100);
+      const speech = speechElRef.current;
+      const durationMs =
+        speech?.duration && Number.isFinite(speech.duration)
+          ? speech.duration * 1000
+          : loadDurationRef.current;
+      const pct = Math.min(100, ((performance.now() - startedAt) / durationMs) * 100);
       setLoadPct(pct);
       for (let i = LOADING_STAGES.length - 1; i >= 0; i -= 1) {
         const stage = LOADING_STAGES[i];
@@ -372,9 +469,9 @@ export function QuizApp() {
           saveOfferHandoff({
             fromQuiz: true,
             completed: true,
-            name: userName,
-            balance,
-            unlocked,
+            name: userNameRef.current,
+            balance: balanceRef.current,
+            unlocked: unlockedRef.current,
           });
           loopRef.current?.pause();
           tracks().forEach((track) => track?.pause());
@@ -397,6 +494,7 @@ export function QuizApp() {
       nameRef.current?.focus();
       return;
     }
+    userNameRef.current = value;
     setUserName(value);
     setScreen("affirmation");
     playClip("affirm");
@@ -410,6 +508,7 @@ export function QuizApp() {
     const value = parseMoneyInput(moneyValue);
     answersRef.current[current] = value;
     const nextBalance = value * 101;
+    balanceRef.current = nextBalance;
     setBalance(nextBalance);
     setHudBalance(nextBalance);
     afterAnswer(current, sacredDone);
@@ -426,6 +525,9 @@ export function QuizApp() {
     if (answer === "yes") {
       playClip("yes", () => startMind());
     } else {
+      setWaiting(false);
+      setSpeaking(false);
+      duckMusic(false);
       openBlessing("no");
     }
   };
@@ -433,7 +535,11 @@ export function QuizApp() {
   const closeUnlock = () => {
     if (!overlay || overlay.kind !== "unlock") return;
     const key = overlay.key;
-    setUnlocked((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    setUnlocked((prev) => {
+      const next = prev.includes(key) ? prev : [...prev, key];
+      unlockedRef.current = next;
+      return next;
+    });
     if (key === "abundance") {
       setOverlay({ kind: "money" });
       return;
@@ -448,7 +554,11 @@ export function QuizApp() {
   };
 
   const closeBlessing = () => {
-    setUnlocked((prev) => (prev.includes("blessing") ? prev : [...prev, "blessing"]));
+    setUnlocked((prev) => {
+      const next: AchievementKey[] = prev.includes("blessing") ? prev : [...prev, "blessing"];
+      unlockedRef.current = next;
+      return next;
+    });
     musGo(2);
     setOverlay(null);
     advance(SACRED_AFTER, true);
@@ -464,11 +574,7 @@ export function QuizApp() {
     });
     if (speechARef.current) speechARef.current.muted = nextMuted;
     if (speechBRef.current) speechBRef.current.muted = nextMuted;
-    const gain = gainsRef.current[trackIndexRef.current];
-    if (gain) {
-      gain.gain.cancelScheduledValues(0);
-      gain.gain.value = nextMuted ? 0 : MUS_VOL;
-    }
+    applyMusicLevel(speakingRef.current ? MUS_DUCK : MUS_VOL);
   };
 
   const question = QUESTIONS[current];
@@ -477,6 +583,7 @@ export function QuizApp() {
   const hudOn =
     started && screen !== "entrance" && screen !== "affirmation" && screen !== "loading";
   const displayName = userName || QUIZ_COPY.fallbackName;
+  const sacredAsking = inSacred && sacredPhase === "ask";
 
   return (
     <>
@@ -500,9 +607,9 @@ export function QuizApp() {
           />
           <video ref={speechARef} className="speech-vid" playsInline preload="auto" />
           <video ref={speechBRef} className="speech-vid" playsInline preload="auto" />
-          <audio ref={mus1Ref} src="/funnel/media/bgm1.mp3" loop preload="none" playsInline />
-          <audio ref={mus2Ref} src="/funnel/media/bgm2.mp3" loop preload="none" playsInline />
-          <audio ref={mus3Ref} src="/funnel/media/bgm3.mp3" loop preload="none" playsInline />
+          <audio ref={mus1Ref} src="/funnel/media/bgm1.mp3" loop preload="auto" playsInline />
+          <audio ref={mus2Ref} src="/funnel/media/bgm2.mp3" loop preload="auto" playsInline />
+          <audio ref={mus3Ref} src="/funnel/media/bgm3.mp3" loop preload="auto" playsInline />
         </div>
         <div className="scrim-top" />
         <div className="scrim-bottom" />
@@ -526,7 +633,7 @@ export function QuizApp() {
         <div className={`hud${hudOn ? " on" : ""}`} hidden={!started}>
           <div className="hello">{QUIZ_COPY.hello(displayName)}</div>
           <div className="bal-label">{QUIZ_COPY.balanceLabel}</div>
-          <div className={`bal-value${bump ? " bump" : ""}`}>{formatBRL(hudBalance)}</div>
+          <div className={`bal-value${bump ? " bump" : ""}`}>{formatEUR(hudBalance)}</div>
           <div className="energy-row">
             <span>{QUIZ_COPY.energyLabel}</span>
             <span>{inSacred ? Math.round((4 / QUESTIONS.length) * 100) : energyPct}%</span>
@@ -610,19 +717,23 @@ export function QuizApp() {
             <div className="tag">{inSacred ? QUIZ_COPY.sacredTag : tagFor(current)}</div>
             <div className="question">
               {inSacred
-                ? personalize(QUIZ_COPY.sacredQuestion, displayName)
+                ? sacredAsking
+                  ? personalize(QUIZ_COPY.sacredQuestion, displayName)
+                  : ""
                 : personalize(question?.text ?? "", displayName)}
             </div>
             <div className="revealable">
               {inSacred ? (
-                <div className="options">
-                  <button className="opt" type="button" onClick={() => answerSacred("yes")}>
-                    {QUIZ_COPY.sacredYes}
-                  </button>
-                  <button className="opt" type="button" onClick={() => answerSacred("no")}>
-                    {QUIZ_COPY.sacredNo}
-                  </button>
-                </div>
+                sacredAsking ? (
+                  <div className="options">
+                    <button className="opt" type="button" onClick={() => answerSacred("yes")}>
+                      {QUIZ_COPY.sacredYes}
+                    </button>
+                    <button className="opt" type="button" onClick={() => answerSacred("no")}>
+                      {QUIZ_COPY.sacredNo}
+                    </button>
+                  </div>
+                ) : null
               ) : question?.type === "number" ? (
                 <>
                   <input
@@ -706,11 +817,9 @@ export function QuizApp() {
               <div className="achname">{ACHIEVEMENTS[overlay.key].name}</div>
               {overlay.key === "mult" ? (
                 <>
-                  <div className="achsub">
-                    {displayName}, hoje eu acrescento 100x mais na sua conta — você crê?
-                  </div>
+                  <div className="achsub">{QUIZ_COPY.multSub(displayName)}</div>
                   <div className="balbox">
-                    {QUIZ_COPY.newBalance} {formatBRL(balance)}
+                    {QUIZ_COPY.newBalance} {formatEUR(balance)}
                   </div>
                 </>
               ) : (
@@ -744,9 +853,9 @@ export function QuizApp() {
               <div className="achsub">
                 {overlay.answer === "yes" ? QUIZ_COPY.blessingYes : QUIZ_COPY.blessingNo}
               </div>
-              <div className="bonus">+{formatBRL(BLESS_BONUS)}</div>
+              <div className="bonus">+{formatEUR(BLESS_BONUS, 0)}</div>
               <div className="balbox">
-                {QUIZ_COPY.newBalance} {formatBRL(blessShown)}
+                {QUIZ_COPY.newBalance} {formatEUR(blessShown)}
               </div>
               <button className="cta" type="button" onClick={closeBlessing}>
                 {QUIZ_COPY.receiveBlessing}

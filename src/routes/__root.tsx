@@ -20,7 +20,7 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          A página que você está procurando não existe ou foi movida.
+          A página que procuras não existe ou foi movida.
         </p>
         <div className="mt-6">
           <Link
@@ -49,7 +49,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Erro ao carregar a página
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Ocorreu um erro inesperado. Tente recarregar a página.
+          Ocorreu um erro inesperado. Tenta recarregar a página.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -82,23 +82,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Uma jornada de fé, prosperidade e propósito. Toque para começar e receba o que foi preparado para você.",
+          "Uma jornada de fé, prosperidade e propósito. Toca para começar e recebe o que foi preparado para ti.",
       },
       { property: "og:title", content: "Tempo de Prosperar" },
       {
         property: "og:description",
         content:
-          "Uma jornada de fé, prosperidade e propósito. Toque para começar e receba o que foi preparado para você.",
+          "Uma jornada de fé, prosperidade e propósito. Toca para começar e recebe o que foi preparado para ti.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "pt_BR" },
+      { property: "og:locale", content: "pt_PT" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/funnel/root/logo-figure.png", type: "image/png" },
+      { rel: "icon", href: "/funnel/root/logo.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-PT">
       <head>
         <HeadContent />
       </head>

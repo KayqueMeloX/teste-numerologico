@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CHECKOUT_CONFIG, formatPlanPrice } from "@/config/checkout";
 import { BrandLockup } from "@/funnel/BrandLockup";
 import { ACHIEVEMENTS, FINAL_PORTAL_ORDER, OFFER_COPY, WINNERS } from "@/funnel/copy";
-import { formatTodayPtBR } from "@/funnel/format";
+import { formatTodayPtPT } from "@/funnel/format";
 import { readOfferHandoff, type OfferHandoff } from "@/funnel/handoff";
 import { FunnelPixels } from "@/funnel/Pixels";
 import { appendTrackingToPath, captureTrackingFromUrl, withTracking } from "@/funnel/tracking";
@@ -33,7 +33,7 @@ function VslPlayer() {
           ) : (
             <iframe
               src={embed}
-              title="Mensagem especial"
+              title={OFFER_COPY.vslFrameTitle}
               allow="autoplay; fullscreen; encrypted-media"
             />
           )}
@@ -76,7 +76,7 @@ export function OfferPage() {
     document.documentElement.classList.add("offer-open");
     document.body.classList.add("offer-open");
     setHandoff(readOfferHandoff());
-    setToday(formatTodayPtBR());
+    setToday(formatTodayPtPT());
     return () => {
       document.documentElement.classList.remove("offer-open");
       document.body.classList.remove("offer-open");
@@ -107,13 +107,7 @@ export function OfferPage() {
           <BrandLockup variant="hero" />
           <h1>{headline}</h1>
           <div className="sub">
-            {today ? (
-              <>
-                Hoje é <b>{today}</b> – o primeiro dia da sua nova realidade.
-              </>
-            ) : (
-              OFFER_COPY.subtitle("hoje")
-            )}
+            {today ? OFFER_COPY.subtitle(today) : OFFER_COPY.subtitle("hoje")}
           </div>
 
           <VslPlayer />
@@ -124,12 +118,10 @@ export function OfferPage() {
               <div className="winners">
                 {WINNERS.map((winner) => (
                   <div className="winner" key={winner.name}>
-                    <div className="winner-card">
-                      <div className="wavatar">{winner.name.slice(0, 1)}</div>
-                      <div className="wquote">“{winner.quote}”</div>
-                      <div className="wname">{winner.name}</div>
-                      <div className="wcity">{winner.city}</div>
-                    </div>
+                    <img src={winner.image} alt={winner.name} />
+                    <div className="wquote">“{winner.quote}”</div>
+                    <div className="wname">{winner.name}</div>
+                    <div className="wcity">{winner.city}</div>
                   </div>
                 ))}
               </div>
