@@ -10,7 +10,7 @@ import {
   tagFor,
   type AchievementKey,
 } from "@/funnel/copy";
-import { formatEUR, parseMoneyInput, personalize } from "@/funnel/format";
+import { formatBRL, parseMoneyInput, personalize } from "@/funnel/format";
 import { saveOfferHandoff } from "@/funnel/handoff";
 import { FunnelPixels } from "@/funnel/Pixels";
 import { appendTrackingToPath, captureTrackingFromUrl } from "@/funnel/tracking";
@@ -633,7 +633,7 @@ export function QuizApp() {
         <div className={`hud${hudOn ? " on" : ""}`} hidden={!started}>
           <div className="hello">{QUIZ_COPY.hello(displayName)}</div>
           <div className="bal-label">{QUIZ_COPY.balanceLabel}</div>
-          <div className={`bal-value${bump ? " bump" : ""}`}>{formatEUR(hudBalance)}</div>
+          <div className={`bal-value${bump ? " bump" : ""}`}>{formatBRL(hudBalance)}</div>
           <div className="energy-row">
             <span>{QUIZ_COPY.energyLabel}</span>
             <span>{inSacred ? Math.round((4 / QUESTIONS.length) * 100) : energyPct}%</span>
@@ -819,7 +819,7 @@ export function QuizApp() {
                 <>
                   <div className="achsub">{QUIZ_COPY.multSub(displayName)}</div>
                   <div className="balbox">
-                    {QUIZ_COPY.newBalance} {formatEUR(balance)}
+                    {QUIZ_COPY.newBalance} {formatBRL(balance)}
                   </div>
                 </>
               ) : (
@@ -853,9 +853,9 @@ export function QuizApp() {
               <div className="achsub">
                 {overlay.answer === "yes" ? QUIZ_COPY.blessingYes : QUIZ_COPY.blessingNo}
               </div>
-              <div className="bonus">+{formatEUR(BLESS_BONUS, 0)}</div>
+              <div className="bonus">+{formatBRL(BLESS_BONUS, 0)}</div>
               <div className="balbox">
-                {QUIZ_COPY.newBalance} {formatEUR(blessShown)}
+                {QUIZ_COPY.newBalance} {formatBRL(blessShown)}
               </div>
               <button className="cta" type="button" onClick={closeBlessing}>
                 {QUIZ_COPY.receiveBlessing}

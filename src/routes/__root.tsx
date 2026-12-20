@@ -20,14 +20,14 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          A página que procuras não existe ou foi movida.
+          A página que você está procurando não existe ou foi movida.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700"
           >
-            Voltar ao Início
+            Voltar ao início
           </Link>
         </div>
       </div>
@@ -49,7 +49,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Erro ao carregar a página
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Ocorreu um erro inesperado. Tenta recarregar a página.
+          Ocorreu um erro inesperado. Tente recarregar a página.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -82,16 +82,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Uma jornada de fé, prosperidade e propósito. Toca para começar e recebe o que foi preparado para ti.",
+          "Guia digital de fé, reflexão e devocional diário. Leituras, orações guiadas e exercícios de gratidão, com acesso imediato por e-mail.",
       },
       { property: "og:title", content: "Tempo de Prosperar" },
       {
         property: "og:description",
         content:
-          "Uma jornada de fé, prosperidade e propósito. Toca para começar e recebe o que foi preparado para ti.",
+          "Guia digital de fé, reflexão e devocional diário. Leituras, orações guiadas e exercícios de gratidão, com acesso imediato por e-mail.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "pt_PT" },
+      { property: "og:locale", content: "pt_BR" },
     ],
     links: [
       {
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-PT">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
