@@ -1,6 +1,6 @@
 export function renderErrorPage(): string {
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-PT">
   <head>
     <meta charset="utf-8" />
     <title>Esta página não carregou</title>
@@ -19,9 +19,9 @@ export function renderErrorPage(): string {
   <body>
     <div class="card">
       <h1>Esta página não carregou</h1>
-      <p>Algo deu errado do nosso lado. Você pode atualizar a página ou voltar ao início.</p>
+      <p>Algo correu mal do nosso lado. Podes atualizar a página ou voltar ao início.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Tentar de novo</button>
+        <button class="primary" onclick="location.reload()">Tentar novamente</button>
         <a class="secondary" href="/">Ir ao início</a>
       </div>
     </div>
