@@ -1,23 +1,89 @@
 /**
- * Configuração de Checkout & Venda da Oferta
+ * Configuração central do funil Tempo de Prosperar (Brasil).
  *
- * Plataforma: Stripe
- * Moeda: Euro (€)
- * Produtor / Marca: Mahila Luz
+ * Preencha os 4 links de checkout, a VSL em PT-BR e os pixels quando estiverem prontos.
+ * Campos vazios são ignorados com segurança: o quiz e a oferta continuam funcionando.
  */
 
+export type SeedPlanId = "27" | "47" | "77" | "100";
+
+export type QuizClipKey =
+  "entrance" | "affirm" | "q0" | "q1" | "q6" | "q9" | "q15" | "sky" | "lost" | "yes" | "loading";
+
 export const CHECKOUT_CONFIG = {
-  // Substitua pelo seu link de pagamento direto da Stripe (ex: https://buy.stripe.com/abc123xyz)
-  stripeCheckoutUrl: "https://buy.stripe.com/SEU_LINK_STRIPE",
+  brandName: "Tempo de Prosperar",
+  productName: "Roteiro Divino de Manifestação",
+  currency: "BRL",
+  currencySymbol: "R$",
+  locale: "pt-BR",
 
-  // Moeda e precificação
-  currency: "EUR",
-  currencySymbol: "€",
+  /** 4 planos Semente de Fé — preços em reais e URLs de checkout no Brasil. */
+  plans: [
+    {
+      id: "27" as const,
+      price: 27,
+      image: "/funnel/root/sedd-of-fath-27.jpg",
+      checkoutUrl: "",
+    },
+    {
+      id: "47" as const,
+      price: 47,
+      image: "/funnel/root/seed-of-faith47.jpg",
+      checkoutUrl: "",
+    },
+    {
+      id: "77" as const,
+      price: 77,
+      image: "/funnel/root/seed-of-fath-77.jpg",
+      checkoutUrl: "",
+    },
+    {
+      id: "100" as const,
+      price: 100,
+      image: "/funnel/root/seed-of-faith-100.jpg",
+      checkoutUrl: "",
+    },
+  ],
 
-  // Identidade da oferta
-  brandName: "Mahila Luz",
-  productName: "Ritual Numerológico",
+  /**
+   * VSL da página /oferta.
+   * - vslEmbedUrl: URL completa de embed (iframe) ou arquivo de vídeo (.mp4).
+   * - vturbVideoId: ID do player VTurb, por exemplo "abc123...".
+   * Deixe os dois vazios para exibir o cartão de espera em PT-BR.
+   */
+  vslEmbedUrl: "",
+  vturbVideoId: "",
 
-  // Permite abrir o Stripe em nova aba ou na mesma página
+  /** Pixels próprios. Vazios = nenhum script de rastreio é carregado. */
+  metaPixelId: "",
+  utmifyPixelId: "",
+
   openInNewTab: false,
+
+  /**
+   * Clipes dublados em PT-BR (opcional).
+   * Cole o caminho local, por exemplo "/funnel/media/v1.mp4".
+   * Vazio = o quiz segue só com o vídeo mudo em loop e as trilhas instrumentais.
+   */
+  quizClips: {
+    entrance: "",
+    affirm: "",
+    q0: "",
+    q1: "",
+    q6: "",
+    q9: "",
+    q15: "",
+    sky: "",
+    lost: "",
+    yes: "",
+    loading: "",
+  } satisfies Record<QuizClipKey, string>,
 };
+
+export function formatPlanPrice(price: number): string {
+  return `${CHECKOUT_CONFIG.currencySymbol} ${price}`;
+}
+
+export function planById(id: string) {
+  return CHECKOUT_CONFIG.plans.find((plan) => plan.id === id);
+}
